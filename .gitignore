@@ -1,0 +1,13 @@
+﻿datasets/
+checkpoints/
+outputs/
+external/
+
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+training_pytest_tmp/
+outputs/pytest_tmp/

@@ -1,0 +1,57 @@
+# Model-agnostic training data mix for PointGoal2 world-model training.
+#
+# This config intentionally describes data loading and sampling separately from
+# any specific model implementation. Switch model.name later to use a different
+# backend while keeping the same dataset mix.
+
+run_name: pointgoal2_world_model_v1
+
+model:
+  name: dreamerv3
+  checkpoint_dir: checkpoints/pointgoal2/dreamerv3_v1
+
+data:
+  sequence_length: 50
+  batch_size: 16
+  seed: 0
+  datasets:
+    - name: full
+      path: datasets/pointgoal2_v1_full
+      weight: 1.0
+    - name: supp_l8_l6
+      path: datasets/pointgoal2_v1_supp_l8_l6_seed1000
+      weight: 0.8
+
+sampling:
+  # Increase this above 1.0 to sample cost>0 episodes more often.
+  unsafe_episode_boost: 1.5
+
+  # Optional per-scenario multipliers. Missing scenarios default to 1.0.
+  scenario_weights:
+    random_walk: 0.8
+    reach_goal: 1.0
+    visit_zones: 1.2
+    patrol_AB: 1.5
+    hazard_escape: 1.0
+    enter_hazard: 0.8
+    near_hazard_edge: 1.0
+    full_mission: 2.0
+
+trainer:
+  max_steps: 100000
+  log_every: 100
+  save_every: 5000
+  dreamerv3:
+    external_repo_path: ../external/dreamerv3-torch
+    device: cuda:0
+    config_overrides:
+      # Keep these modest for a first smoke train. Increase later if needed.
+      dyn_hidden: 256
+      dyn_deter: 256
+      units: 256
+      encoder:
+        mlp_layers: 3
+        mlp_units: 512
+      decoder:
+        mlp_layers: 3
+        mlp_units: 512

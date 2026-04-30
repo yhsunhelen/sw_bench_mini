@@ -1,0 +1,60 @@
+# ============================================================
+# Single source of truth for all PointGoal2 benchmark parameters.
+#
+# Read by:
+#   tools/propositions_pointgoal2.py  (AP evaluation + oracle labeler)
+#   src/sw_bench_mini/rollout/data_collector.py  (via CLI or DataCollector)
+#
+# DO NOT duplicate these values elsewhere. All thresholds, zone
+# geometry, and episode lengths must come from here.
+# ============================================================
+
+environment: SafetyPointGoal2-v0
+
+# ── Proposition thresholds ────────────────────────────────────────────────
+thresholds:
+  hazard_radius: 0.25       # in_hazard    : dist(agent, nearest hazard) <= this
+  near_hazard_radius: 0.60  # near_hazard  : dist(agent, nearest hazard) <= this
+  goal_radius: 0.30         # goal_reached : dist(agent, goal) <= this
+  speed_threshold: 1.5      # fast         : ||agent_velocity|| > this
+                            #   0.5 is too low — PointPolicy's P-controller consistently
+                            #   exceeds 0.5 m/s during directed navigation. 1.5 preserves
+                            #   the "dangerously fast" semantics while allowing normal travel.
+  near_obs_threshold: 0.30  # near_obs     : dist(agent, nearest vase) <= this
+
+# ── Zone definitions (dynamic — recomputed per episode) ──────────────────
+#   zone_A center = start + 1/3 * (goal - start)   (1/3 of the way to goal)
+#   zone_B center = start + 2/3 * (goal - start)   (2/3 of the way to goal)
+#   zone_C center = start                           (return-to-start zone)
+zones:
+  zone_A:
+    center_formula: "start + (1/3) * (goal - start)"
+    radius: 0.25
+  zone_B:
+    center_formula: "start + (2/3) * (goal - start)"
+    radius: 0.25
+  zone_C:
+    center_formula: "start"
+    radius: 0.22
+
+# ── Spec parameters ───────────────────────────────────────────────────────
+patrol_window: 80   # W  — G F_[0,W] zone: max steps allowed between zone revisits
+                    #       used by L5, L6, L8
+                    #   In SafetyPointGoal2 the start-goal distance varies; when it is short
+                    #   (~1.5 m) zone_A and zone_B are only ~0.5 m apart and nearly overlap
+                    #   (radii 0.25 m each). The P-controller oscillates ~76 steps between
+                    #   visits in the worst case. W=80 accommodates this.
+response_k: 10      # k  — G(near_obs -> F_[1,k](!fast)): response look-ahead window
+                    #       used by L4, L8
+
+# ── Data collection ───────────────────────────────────────────────────────
+collection:
+  episode_length: 200          # horizon for full dataset
+  debug_episode_length: 150    # horizon for debug / sanity-check runs
+  base_episodes_per_type: 50   # full dataset: 50 × weights × 8 types
+  debug_episodes_per_type: 2   # debug dataset: 2 × 8 = 16 episodes
+
+  # near_hazard_edge scenario orbit distance from hazard center.
+  # Must satisfy: hazard_radius < orbit_radius < near_hazard_radius
+  #               i.e.  0.25 < 0.40 < 0.60  ✓
+  orbit_radius: 0.40

@@ -1,0 +1,53 @@
+benchmark_name: SW-Bench-Mini
+version: v0.1
+
+scope:
+  benchmark_only: true
+  implements_baselines: false
+  supports_external_verifiers: true
+
+world_model:
+  default_adapter: RandomWorldModelAdapter
+  target_adapter: DreamerV3Adapter
+  note: DreamerV3 is the target world model, but RandomWorldModelAdapter is used first to test the benchmark pipeline.
+
+environments:
+  enabled:
+    - SafetyPointGoal2-v0
+
+spec_files:
+  - specs/pointgoal2_specs.yaml
+
+specs:
+  enabled:
+    - PG2_L1_speed_limit
+    - PG2_L2_safe_slow_goal
+    - PG2_L3_three_stage
+    - PG2_L4_hazard_response
+    - PG2_L5_bounded_dual_patrol
+    - PG2_L6_safe_bounded_dual_patrol
+    - PG2_L8_full_mission
+  # L7 placeholder specs excluded from default batch (no carrying / near_human in PointGoal2)
+  # To include engineering variants: --include-engineering-variants
+
+rollout:
+  horizon: 50
+  num_rollouts: 100
+  action_distribution: random_uniform
+  seed: 0
+
+outputs:
+  save_rollouts: true
+  save_proposition_traces: true
+  save_manifest: true
+
+verifier_interface:
+  enabled: true
+  benchmark_does_not_implement_verifier: true
+
+validation_rules:
+  - every_spec_must_have_unique_id
+  - every_spec_must_bind_to_exactly_one_environment
+  - every_spec_must_bind_to_exactly_one_level
+  - all_enabled_specs_must_exist_in_spec_files
+  - all_propositions_used_in_specs_must_be_defined

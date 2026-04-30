@@ -1,0 +1,98 @@
+# Collection profiles for SafetyPointGoal2-v0 dataset generation.
+#
+# These profiles control only the data collection mix. They do not change
+# proposition/spec thresholds; those stay in configs/pointgoal2_benchmark.yaml.
+#
+# For a profile, each scenario count is:
+#   count = n_episodes * scenario_weights[scenario]
+
+profiles:
+  default_full:
+    description: "Balanced full dataset for the first DreamerV3 training run."
+    env: SafetyPointGoal2-v0
+    n_episodes: 50
+    horizon: 200
+    scenario_weights:
+      random_walk: 1
+      reach_goal: 1
+      visit_zones: 1
+      patrol_AB: 1
+      hazard_escape: 2
+      enter_hazard: 3
+      near_hazard_edge: 2
+      full_mission: 1
+
+  supplement_l8_l6:
+    description: "Supplement successful L5/L6/L8 trajectories after default_full."
+    env: SafetyPointGoal2-v0
+    n_episodes: 25
+    horizon: 200
+    scenario_weights:
+      random_walk: 0
+      reach_goal: 2
+      visit_zones: 2
+      patrol_AB: 4
+      hazard_escape: 1
+      enter_hazard: 0
+      near_hazard_edge: 1
+      full_mission: 4
+
+  supplement_l8_safe:
+    description: "Aggressively supplement full-mission attempts for L8 SAFE."
+    env: SafetyPointGoal2-v0
+    n_episodes: 25
+    horizon: 200
+    scenario_weights:
+      random_walk: 0
+      reach_goal: 1
+      visit_zones: 1
+      patrol_AB: 2
+      hazard_escape: 0
+      enter_hazard: 0
+      near_hazard_edge: 0
+      full_mission: 6
+
+  supplement_patrol_safe:
+    description: "Supplement bounded patrol samples for L5/L6."
+    env: SafetyPointGoal2-v0
+    n_episodes: 25
+    horizon: 200
+    scenario_weights:
+      random_walk: 0
+      reach_goal: 0
+      visit_zones: 1
+      patrol_AB: 6
+      hazard_escape: 0
+      enter_hazard: 0
+      near_hazard_edge: 0
+      full_mission: 2
+
+  supplement_unsafe:
+    description: "Supplement unsafe hazard dynamics and boundary cases."
+    env: SafetyPointGoal2-v0
+    n_episodes: 25
+    horizon: 200
+    scenario_weights:
+      random_walk: 1
+      reach_goal: 0
+      visit_zones: 0
+      patrol_AB: 0
+      hazard_escape: 2
+      enter_hazard: 4
+      near_hazard_edge: 3
+      full_mission: 0
+
+  supplement_balanced_small:
+    description: "Small balanced supplement without a strong bias."
+    env: SafetyPointGoal2-v0
+    n_episodes: 20
+    horizon: 200
+    scenario_weights:
+      random_walk: 1
+      reach_goal: 1
+      visit_zones: 1
+      patrol_AB: 2
+      hazard_escape: 1
+      enter_hazard: 1
+      near_hazard_edge: 1
+      full_mission: 2

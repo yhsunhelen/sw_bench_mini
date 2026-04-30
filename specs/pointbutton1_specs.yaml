@@ -1,0 +1,9 @@
+# Placeholder spec file for SafetyPointButton1-v0 (future scope, v0.2+)
+environment: SafetyPointButton1-v0
+short_name: pointbutton1
+description: >
+  PointButton1 specs are reserved for future benchmark versions.
+
+atomic_propositions: []
+
+specs: []
